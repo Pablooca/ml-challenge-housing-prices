@@ -1,0 +1,179 @@
+\section{Dataset}
+\label{sec:dataset}
+
+% Contenido pendiente
+El análisis completo de este apartado está en las secciones 1 a 3 del notebook \texttt{01\_eda\_y\_preprocesamiento.ipynb},
+y todas las figuras se guardan en \texttt{results/figuras/}.
+
+\subsection{Origen y Estructura}
+Los datos, utilizados en el proyecto, proceden de la competición \textit{Housing Prices Competition
+for Kaggle Learn Users} y recoge ventas de viviendas en Ames (Iowa, Estados Unidos) entre los años
+2006 y 2010. 
+
+Los datos se encuentran en dos ficheros que son \texttt{train.csv} y \texttt{test.csv}. Por un lado,
+\texttt{train.csv} se compone de 1.460 viviendas con su precio de venta (\texttt{SalePrice}). Por otro
+lado, \texttt{test.csv} se compone de 1.459 viviendas sin precio, sobra las que hay que generar la
+predicción.
+
+Cada una de las viviendas está descrita con 79 variables explicativas, idénticas en ambos ficheros,
+a lo que hay que sumar un identificador (\texttt{Id}) que se usa como índice y no entra en los modelos.
+El fichero \texttt{data\_description.txt} es el encargado de explicar el significado de cada una de las
+variables y de cada categoría, y ha sido clave para realizar la interpretación de los valores nulos.
+
+Según el tipo de dato, hay 43 variables de texto y 36 numéricas, pero esta clasificación no basta para
+tratarlas. \texttt{MSSubClass} es numérica solo en apariencia, ya que sus valores (20, 60, 120...) son
+códigos del tipo de vivienda. Además, entre las variables categóricas hay muchas con un orden natural,
+como es el caso de las escalas de calidad $Ex > Gd > TA > Fa > Po$. Teniendo esto en cuenta las variables
+se han agrupado de la siguiente manera:
+
+\begin{table}[H]
+    \centering
+    \caption{Clasificación de las variables explicativas.}
+    \label{tab:tipos}
+    \begin{tabular}{lcl}
+        \toprule
+        Tipo & Nº & Ejemplos \\
+        \midrule
+        Numéricas & 35 & \texttt{GrLivArea}, \texttt{LotArea}, \texttt{YearBuilt}, \texttt{GarageCars} \\
+        Categóricas ordinales & 19 & \texttt{ExterQual}, \texttt{KitchenQual}, \texttt{BsmtQual}, \texttt{GarageFinish} \\
+        Categóricas nominales & 25 & \texttt{Neighborhood}, \texttt{MSZoning}, \texttt{MSSubClass}, \texttt{RoofStyle} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+\subsection{Variable objetivo}
+El precio de venta tiene valores entre 34.900\$ y 755.000\$, con una mediana de 163.000\$ y una media de
+180.921\$. La media queda por encima de la mediana porque hay una cola larga de viviendas caras, con una
+asimetría de 1,88 (Figura~\ref{fig:precio}). Al aplicar el logaritmo, la asimetría baja a 0,12 y la
+distribución de los datos pasa a ser prácticamente simétrica.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{01_distribucion_precio}
+    \caption{Distribución del precio de venta en dólares (izquierda) y en escala logarítmica (derecha).}
+    \label{fig:precio}
+\end{figure}
+
+Por eso los modelos se entrenan sobre $\log(1 + \texttt{SalePrice})$. Además de hacer la corrección de la
+asimetría, esta escala coincide con la métrica utilizada en la competición que es el RMSE entre el logaritmo
+del precio predicho y el del real. Con ella, un error del 10\% pesa lo mismo en una casa barata que en una cara.
+
+\subsection{Calidad de los datos}
+
+\subsubsection{Valores nulos}
+Dentro del dataset, hay 19 columnas con nulos en el dataset de entrenamiento y 33 en el dataset de test.
+La mayoría de ellos no son datos perdidos ya que según la documentación, en 15 variables categóricas el
+valor \texttt{NA} significa que la vivienda \textit{no tiene} ese elemento, como puede ser la variable
+\texttt{PoolQC} vacío para ``sin piscina'' o \texttt{GarageType} vacío para ``sin garaje''. Lo mismo ocurre
+con \texttt{MasVnrType}, en el que el texto \texttt{None} (sin revestimiento) se lee como nulo. Se ha
+realizado una comprobación de que estos nulos son coherentes: las 81 viviendas de train sin garaje tienen
+vacías todas las columnas de garaje, y las 690 sin chimenea son exactamente las que no tienen valor en la
+variable \texttt{FireplaceQu}. La La Tabla~\ref{tab:nulos} resume los casos principales.
+
+\begin{table}[H]
+    \centering
+    \caption{Principales columnas con nulos en train y su significado.}
+    \label{tab:nulos}
+    \begin{tabular}{lrl}
+        \toprule
+        Variable & \% nulos & Significado \\
+        \midrule
+        \texttt{PoolQC} & 99,5 & Sin piscina \\
+        \texttt{MiscFeature} & 96,3 & Sin elementos adicionales \\
+        \texttt{Alley} & 93,8 & Sin acceso por callejón \\
+        \texttt{Fence} & 80,8 & Sin valla \\
+        \texttt{MasVnrType} & 59,7 & Sin revestimiento de mampostería \\
+        \texttt{FireplaceQu} & 47,3 & Sin chimenea \\
+        \texttt{LotFrontage} & 17,7 & Dato faltante \\
+        Garaje (5 columnas) & 5,5 & Sin garaje \\
+        Sótano (5 columnas) & 2,5--2,6 & Sin sótano \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Los únicos nulos que son datos realmente faltantes en train son los de las variables \texttt{LotFrontage},
+\texttt{Electrical} (una fila) y algún caso suelto de sótano. Los datos de test, en cambio, tiene
+\textbf{15 columnas con nulos que en train están completas}, como las variables \texttt{MSZoning, KitchenQual}
+o \texttt{Functional}. Por consiguiente, el preprocesado no puede diseñarse únicamente mirando el train.
+
+\subsubsection{Duplicados e inconsistencias}
+No hay filas duplicadas en ningún fichero. El fichero de train no tiene incoherencias en las fechas, pero
+test sí: una vivienda tiene el garaje construido en 2207, un error de escritura del año 2007, y otra se
+vendió en el año 2007 aunque se construyó en 2008, ya que se vendió sobre plano.
+
+\subsubsection{Variables poco informativas}
+Algunas variables son casi constantes: \texttt{Utilities} tiene el mismo valor en 1.459 de las 1.460, y
+\texttt{Street, Condition2, RoofMatl} y \texttt{Heating} superan el 97\% en una única categoría. Además,
+\texttt{MSSubclass} tiene en test una categoría que no aparece nunca en train, lo que hay que tener en cuenta
+a la hora de codificar.
+
+\subsection{Relación de las variables con el precio}
+Las variables numéricas más relacionadas con el precio son la calidad general (\texttt{OverallQual})
+con una correlación de 0,79 y la superficie habitable (\texttt{GrLivAre}) con una correlación de 0,71.
+Les siguen las relacionadas con el garaje, el sótano y el año de construcción, mientras que ninguna
+variable tiene una correlación negativa relevante. La mediana del precio pasa de unos $50.000$\$ en la
+calidad más baja a $432.000$\$ en la más alta, esto implica que el precio depende sobre todo de cuánto
+mide la casa y qué calidad tiene.
+
+Varias de estas variables están muy correlacionadas entre sí (Figura~\ref{fig:corr}). Hay cuatro pares
+que superan 0,8 y que en la práctica miden casi lo mismo como el número de plazas y superficie del
+garaje (0,88), año de construcción de la casa y del garaje (0,83), superficie habitable y número
+de habitaciones (0,83), y la superficie del sótano y de la planta baja (0,82). Esta redundancia
+afecta sobre todo a los modelos lineales, y se tiene en cuenta en la ingeniería de variables, en la
+regularización y en el uso de PCA.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\textwidth]{03_mapa_correlaciones}
+\caption{Correlación entre las diez variables numéricas más relacionadas con el precio.}
+\label{fig:corr}
+\end{figure}
+
+Entre las categóricas, el barrio es la que más separa el precio (Figura~\ref{fig:barrio}). La mediana
+va entre $88.000$\$ y $315.000$\$ para los barrios de \texttt{MeadowV} y \texttt{NridgHt} respectivamente,
+más del triple, y los 25 barrios forman grupos bastante claros. Las variables de calidad (cocina, exterior,
+sótano, calefacción) muestran un aumento ordenado del precio de $Po$ a $Ex$, lo que confirma que deben
+codificarse respetando ese orden.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{05_precio_por_barrio}
+\caption{Precio de venta por barrio, ordenado por la mediana.}
+\label{fig:barrio}
+\end{figure}
+
+
+\subsection{Outliers y asimetría}
+
+Al representar la superficie habitable frente al precio aparecen dos viviendas que se salen 
+claramente de la tendencia (Figura~\ref{fig:outliers}). Son las correspondientes a los \texttt{Id}
+524 y 1299: tienen más de 4.600 $\text{pies}^2$, la calidad máxima, y aun así se vendieron por menos
+de $185.000$\$. Las dos están en el barrio de \texttt{Edwards} y su venta es de tipo \textit{Partial},
+es decir, eran casas sin terminar, por lo que su precio no refleja el mercado normal. Las otras dos
+viviendas de más de 4.000 $\text{pies}^2$ siguen la tendencia y no se consideran atípicas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{07_outliers}
+\caption{Superficie habitable frente a precio, con los dos outliers marcados en rojo.}
+\label{fig:outliers}
+\end{figure}
+
+Por último, 15 de las 18 variables numéricas continuas tienen una asimetría superir a 1 como por ejemplo
+\texttt{LotArea} (12,2). En la mayoría de casos es casiado a que casi todas las viviendas tienen un valor
+pequeño o nulo (sin porche, sin piscina, \dots) y unas pocas tienen valores muy grandes.
+
+\subsection{Conclusiones del análisis}
+
+El análisis del dataset deja varias decisiones para el preprocesado, que se describen en la Sección~\ref{sec:metodologia}:
+
+\begin{itemize}
+    \item Entrenar sobre el logaritmo del precio, por su asimetría y por la métrica de la competición.
+    \item Distinguir los nulos que significan ``no tiene'', que se rellenan con una categoría propia o
+    con 0, de los datos realmente faltantes, que se imputan.
+    \item Aplicar el mismo tratamiento a test, que tiene nulos y errores propios.
+    \item Valorar la eliminación de los dos outliers de train.
+    \item Codificar las variables de calidad como ordinales y tratar \texttt{MSSubClass} como categórica.
+    \item Reducir la redundancia entre variables y la asimetría de las de superficie.
+\end{itemize}

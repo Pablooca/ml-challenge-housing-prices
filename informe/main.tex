@@ -1,0 +1,49 @@
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Paquetes ----------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{amsmath}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{figuras/}}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.5em}
+
+% ---------- Portada ----------
+\title{\textbf{ML Challenge: Housing Prices}\\[0.5em]
+\large Predicción del precio de venta de viviendas}
+\author{Enzo Fernando Rivera Guadamuz \and Juan José Jiménez De Juan \and
+Julián Esteban Sopeña Domínguez \and María Ruiz Ramos \and Pablo Oca Galeano}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{empty}
+\begin{center}
+Repositorio: \url{https://github.com/Pablooca/ml-challenge-housing-prices}
+\end{center}
+\newpage
+
+\tableofcontents
+\newpage
+
+\input{capitulos/01_introduccion}
+\input{capitulos/02_dataset}
+\input{capitulos/03_metodologia}
+\input{capitulos/04_modelos}
+\input{capitulos/05_resultados}
+\input{capitulos/06_conclusiones}
+\input{capitulos/07_reparto_tareas}
+
+\end{document}

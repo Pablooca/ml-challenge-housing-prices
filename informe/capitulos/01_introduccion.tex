@@ -1,0 +1,97 @@
+\section{Introducción y contexto}
+\label{sec:introduccion}
+
+% Contenido pendiente
+\subsection{Contexto del problema}
+Poner precio a una vivienda es una de las decisiones más habituales del sector inmobiliario
+y también una de las más difíciles de justificar. El precio final depende de muchos factores
+a la vez como son el tamaño, la calidad de los materiales, la antigüedad, el barrio, etc.
+Un tasador los combina a partir de su experiencia, pero un modelo de \textit{machine learning}
+puede aprender esa relación directamente de ventas reales y dar una estimación objetiva y
+rápida.
+
+Este trabajo se encarga de abordar ese problema a través de la competición \textit{Housing
+Prices Competition for Kaggle Learn Users}, una de las propuestas del enunciado. Los datos
+recogen ventas reales de viviendas en Ames (Iowa, Estados Unidos) entre los años 2006 y 2010,
+descritas a través de 79 variables.
+
+Elegimos esta competición por tres motivos:
+
+\begin{itemize}
+    \item \textbf{Exige un preprocesado cuidadoso}. Tiene muchos valores nulos, buena parte de ellos
+    con significado propio, y decenas de variables categóricas, lo que obliga a justificar
+    cada decisión de limpieza y codificación.
+    \item \textbf{Encaja con los modelos vistos en la asignatura}. Permite comparar modelos
+    lineales y basados en árboles, y añadir técnicas no supervisadas como PCA o \textit{clustering}.
+    \item \textbf{Es fácil de interpretar}. Cualquiera entiende qué hace cara una casa, así que los
+    resultados y los errores del modelo se pueden explicar en términos de negocio.
+\end{itemize}
+
+\subsection{Objetivo y tipo de problema}
+
+El objetivo es \textbf{predecir el precio de venta} (\texttt{SalePrice}) de cada una de las
+1.459 viviendas, que conforman el conjunto de test, a partir de sus características. Para
+ello se dispone de 1.460 viviendas de entrenamiento cuyo precio sí se conoce.
+
+Se trata, por tanto, de un problema de \textbf{aprendizaje supervisado de regresión}: la
+variable objetivo es una variable numérica y continua, y el modelo aprende a partir de ejemplos
+etiquetados. Como complemento, se aplican técnicas de \textbf{aprendizaje no supervisado}
+para reducir la dimensión del problema o agrupar viviendas similares, y se mide si mejoran
+las predicciones.
+
+\subsection{Métrica de evaluación}
+
+La competición evalúa las predicciones con la raíz del error cuadrático medio (RMSE) calculada
+sobre el logaritmo del precio:
+
+\begin{equation}
+\text{RMSE}_{\log} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}\left(\log \hat{y}_i - \log y_i\right)^2}
+\end{equation}
+
+donde $y_i$ es el precio real de la vivienda $i$ y $\hat{y}_i$ el predicho. Al trabajar con
+logaritmos, la métrica mide el error \textbf{relativo} ya que equivocarse un 10\% cuesta
+lo mismo en una casa de 100.000 \$ que en una de 500.000 \$. Sin el logarimo, las casas caras
+dominarían el error simplemente por tener precios más alto. Como esta cifra es poco intuitiva,
+en la evaluación se acompaña también del error absoluto medio (MAE) en dólares.
+
+\subsection{Suposiciones y riesgos}
+
+Se parte de dos suposiciones principales: que las ventas de train y test proceden del mismo
+mercdao y del mismo periodo, de modo que lo aprendido en un conjunto es válido en el otro,
+y que las 79 variables recogen la mayor parte de lo que determina el precio. A partir de
+un primer vistazo a los datos, identificamos estos riesgos:
+
+\begin{itemize}
+    \item \textbf{Sobreajuste}. Hay pocas viviendas (1.460) para tantas variables, sobre todo
+    después de codificar las categorías. Un modelo complejo podría memorizar el conjunto de
+    entrenamiento y generalizar mal, por lo que es imprescindible usar validación cruzada y
+    regularización.
+    \item \textbf{Interpretación errónea de los nulos}. En muchas columnas, un valor vacío significa
+    que la vivienda no cuenta con ese elemento como puede ser la piscina o el garaje. Tratarlos como
+    datos perdidos e imputarlos introduciría información falsa.
+    \item \textbf{Valores atípicos}. Unas pocas ventas anómalas pueden distorsionar mucho los modelos
+    sobre todo los lineales.
+    \item \textbf{Fuga de información}. Si el preprocesado se ajusta con todos los datos antes de validar,
+    la información sería demasiado optimista.
+    \item \textbf{Alcance limitado}. Los datos son de una sola ciudad y de hace más de quince
+    aós, así que el modelo no se podría aplicar directamente a otros mercados o a precios actuales.
+\end{itemize}
+
+\subsection{Estructura del trabajo}
+
+El proyecto sigue las fases de un proyecto real de ciencia de datos y se organiza en tres
+notebooks, disponibles en el repositorio indicado en la portada:
+
+\begin{itemize}
+    \item \texttt{01\_eda\_y\_preprocesamiento.ipynb}: es el notebook encargado de la carga, inspección,
+    análisis exploratorio y preprocesamiento de los datos.
+    \item \texttt{02\_modelado\_y\_optimización.ipynb}: modelos supervisados y no supervisados, optimización
+    de hiperparámetros y control del sobreajuste.
+    \item \texttt{03\_evaluacion\_y\_resultados.ipynb}: evaluación del modelo final, análisis de errores y
+    generación de las predicciones para Kaggle.
+\end{itemize}
+
+El resto del informe sigue el mismo orden. La Sección 2 describe el dataset y las conclusiones del
+análisis exploratorio; la Sección 3, la metodología y el preprocesado; la Sección 4, los modelos utilizados
+y su justificación; la Sección 5, los resultados y su evaluación; y la Sección 6, las conclusiones,
+limitaciones y posibles mejoras. Por último, la Sección 7 detalla el reparto de tareas del equipo.
