@@ -1,4 +1,77 @@
 \section{Resultados y evaluación}
 \label{sec:resultados}
 
-% Contenido pendiente
+\subsection{Métricas de evaluación}
+
+Como se comenta en la Sección~\ref{sec:introduccion},
+la métrica principal de la competición es el RMSE
+logarítmico. Para tener una visión más completa del
+rendimiento de los modelos, utilizamos también las
+siguientes métricas:
+
+\begin{itemize}
+    \item \textbf{MAE}. Mide el error absoluto medio de
+    las predicciones en dólares, lo que facilita su
+    interpretación.
+
+    \item \textbf{RMSE}. Penaliza en mayor medida los
+    errores grandes, permitiendo detectar modelos que
+    realizan predicciones muy alejadas del precio real.
+
+    \item \textbf{$R^2$}. Mide la capacidad del modelo
+    para explicar la variabilidad del precio de venta.
+\end{itemize}
+
+\subsection{Comparativa de modelos supervisados}
+
+La Tabla~\ref{tab:comparativa_modelos} recoge los resultados
+medios obtenidos mediante la estrategia de validación
+cruzada descrita en la Sección~\ref{sec:metodologia},
+antes del ajuste de hiperparámetros. Los modelos se ordenan
+de menor a mayor RMSE logarítmico.
+
+\begin{table}[H]
+    \centering
+    \caption{Comparativa de modelos mediante validación cruzada.}
+    \label{tab:comparativa_modelos}
+    \begin{tabular}{lrrrr}
+        \toprule
+        Modelo & MAE (\$) & RMSE (\$) & $R^2$ & RMSE log. \\
+        \midrule
+        Gradient Boosting & 14983,03 & 24046,23 & 0,9091
+        & \textbf{0,1213} \\
+        Regresión lineal & \textbf{14799,76}
+        & \textbf{23423,03} & \textbf{0,9108} & 0,1258 \\
+        Random Forest & 17145,65 & 27245,09 & 0,8838
+        & 0,1367 \\
+        Árbol de decisión & 26310,77 & 39605,39 & 0,7525
+        & 0,2103 \\
+        Baseline & 57466,41 & 80445,27 & -0,0093
+        & 0,4052 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Los cuatro modelos mejoran considerablemente los resultados
+del baseline, lo que indica que las características de las
+viviendas aportan información útil para predecir su precio.
+
+Gradient Boosting obtiene el menor RMSE logarítmico (0,1213),
+reduciendo aproximadamente un 70\% el error respecto al
+baseline.
+
+Sin embargo, la regresión lineal obtiene los mejores
+resultados en las otras tres métricas, con un error
+absoluto medio de unos 14.800\$. Esto resulta interesante
+teniendo en cuenta que es uno de los modelos más sencillos
+de los que hemos seleccionado.
+
+También observamos que Random Forest y Gradient Boosting
+mejoran los resultados del árbol de decisión individual,
+lo que muestra las ventajas de combinar varios árboles
+en este problema.
+
+Aunque la regresión lineal presenta buenos resultados,
+Gradient Boosting es el principal candidato para la
+optimización de hiperparámetros, ya que obtiene el menor
+error según la métrica de la competición.

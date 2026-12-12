@@ -1,4 +1,57 @@
 \section{Modelos y justificación}
 \label{sec:modelos}
 
-% Contenido pendiente
+El desarrollo de los modelos supervisados se recoge en las
+tres primeras secciones del notebook
+\texttt{02\_modelado\_y\_optimizacion.ipynb}.
+
+\subsection{Modelo baseline}
+
+Antes de entrenar los modelos de regresión, establecemos un
+punto de referencia mediante un \textit{DummyRegressor} con
+la estrategia \texttt{mean}. Este modelo predice el precio
+medio de las viviendas de entrenamiento, independientemente
+de sus características.
+
+De esta forma, podemos comprobar si los modelos seleccionados
+son capaces de aprovechar la información del dataset para
+obtener mejores predicciones que una simple estimación basada
+en la media.
+
+\subsection{Modelos de aprendizaje supervisado}
+
+Elegimos cuatro modelos de regresión vistos en la asignatura
+que nos permiten comparar diferentes niveles de complejidad
+y formas de aprender la relación entre las variables
+explicativas y el precio de venta:
+
+\begin{itemize}
+    \item \textbf{Regresión lineal}. Es un modelo sencillo y
+    fácil de interpretar. Como vimos en la Sección~\ref{sec:dataset},
+    algunas variables, como la calidad general y la superficie
+    habitable, presentan una correlación elevada con el precio,
+    por lo que resulta interesante comprobar el rendimiento
+    de un modelo lineal.
+
+    \item \textbf{Árbol de decisión}. Permite identificar
+    relaciones no lineales mediante divisiones de los datos
+    basadas en las características de las viviendas. Su
+    principal inconveniente es el riesgo de sobreajuste.
+
+    \item \textbf{Random Forest}. Combina las predicciones
+    de varios árboles de decisión para reducir la varianza
+    y el riesgo de sobreajuste. Resulta especialmente
+    interesante teniendo en cuenta el elevado número de
+    variables disponibles tras el preprocesado.
+
+    \item \textbf{Gradient Boosting}. Entrena árboles de
+    forma secuencial, de manera que cada nuevo árbol trata
+    de corregir los errores del conjunto anterior. Permite
+    capturar relaciones complejas entre las características
+    de las viviendas y su precio.
+\end{itemize}
+
+En esta primera comparativa utilizamos los hiperparámetros
+por defecto de cada modelo. El objetivo es conocer su
+rendimiento inicial antes de realizar la optimización
+y comprobar qué modelos ofrecen mejores resultados.
