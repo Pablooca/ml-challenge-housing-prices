@@ -75,3 +75,14 @@ Aunque la regresión lineal presenta buenos resultados,
 Gradient Boosting es el principal candidato para la
 optimización de hiperparámetros, ya que obtiene el menor
 error según la métrica de la competición.
+
+\paragraph{Selección y sobreajuste.}
+Las distancias mejoraron las ocho configuraciones. Con 300 árboles de
+profundidad 3 y tasa 0,05, el RMSE logarítmico fue 0,1171. Promediar
+en dólares sus predicciones con las de Lasso ($\alpha=0{,}003$)
+redujo el error a 0,1094, un 9,84\,\% menos que el Gradient Boosting
+inicial. La combinación superó a Lasso (0,1114) en tres de cinco pliegues.
+Al pasar de 233 a 932 viviendas por ajuste, la brecha entre entrenamiento
+y validación cruzada bajó de 0,0842 a 0,0355. Como reutilizamos los
+pliegues para seleccionar el modelo y la imputación precedió a la
+partición, reservamos 292 viviendas para la evaluación posterior.
