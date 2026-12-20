@@ -53,10 +53,10 @@ Se ejecutan en orden; cada uno lee lo que exporta el anterior.
 | Notebook | Secciones | Responsable |
 |---|---|---|
 | `01_eda_y_preprocesamiento.ipynb` | 1. Configuración y carga de datos · 2. Inspección estructural · 3. EDA | Pablo Oca |
-| | 4. Limpieza e imputación de nulos · 5. Ingeniería de características · 6. Codificación y escalado · 7. Exportación de datos procesados | |
-| `02_modelado_y_optimizacion.ipynb` | 1. Carga y partición train/validation · 2. Baseline · 3. Comparativa con validación cruzada | María |
-| | 4. Modelado no supervisado · 5. Optimización de hiperparámetros · 6. Control del sobreajuste y guardado del modelo | |
-| `03_evaluacion_y_resultados.ipynb` | 1. Carga del modelo y predicciones · 2. Métricas · 3. Visualización · 4. Interpretabilidad y análisis de errores · 5. `submission.csv` | |
+| | 4. Limpieza e imputación de nulos · 5. Ingeniería de características · 6. Codificación y escalado · 7. Exportación de datos procesados | Enzo Rivera |
+| `02_modelado_y_optimizacion.ipynb` | 1. Carga y partición train/validation · 2. Baseline · 3. Comparativa con validación cruzada | María Ruiz |
+| | 4. Modelado no supervisado · 5. Optimización de hiperparámetros · 6. Control del sobreajuste y guardado del modelo | Juan José Jiménez |
+| `03_evaluacion_y_resultados.ipynb` | 1. Carga del modelo y predicciones · 2. Métricas · 3. Visualización · 4. Interpretabilidad y análisis de errores · 5. `submission.csv` | Julián Sopeña |
 
 ## Resultados
 

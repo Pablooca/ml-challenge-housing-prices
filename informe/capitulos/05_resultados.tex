@@ -38,14 +38,14 @@ de menor a mayor RMSE logarítmico.
         \toprule
         Modelo & MAE (\$) & RMSE (\$) & $R^2$ & RMSE log. \\
         \midrule
-        Gradient Boosting & 14983,03 & 24046,23 & 0,9091
-        & \textbf{0,1213} \\
+        Gradient Boosting & 14972,49 & 24027,94 & 0,9092
+        & \textbf{0,1212} \\
         Regresión lineal & \textbf{14799,76}
         & \textbf{23423,03} & \textbf{0,9108} & 0,1258 \\
-        Random Forest & 17145,65 & 27245,09 & 0,8838
-        & 0,1367 \\
-        Árbol de decisión & 26310,77 & 39605,39 & 0,7525
-        & 0,2103 \\
+        Random Forest & 17115,98 & 27153,69 & 0,8846
+        & 0,1366 \\
+        Árbol de decisión & 26510,02 & 40227,67 & 0,7464
+        & 0,2110 \\
         Baseline & 57466,41 & 80445,27 & -0,0093
         & 0,4052 \\
         \bottomrule
@@ -56,7 +56,7 @@ Los cuatro modelos mejoran considerablemente los resultados
 del baseline, lo que indica que las características de las
 viviendas aportan información útil para predecir su precio.
 
-Gradient Boosting obtiene el menor RMSE logarítmico (0,1213),
+Gradient Boosting obtiene el menor RMSE logarítmico (0,1212),
 reduciendo aproximadamente un 70\% el error respecto al
 baseline.
 
@@ -78,9 +78,9 @@ error según la métrica de la competición.
 
 \paragraph{Selección y sobreajuste.}
 Las distancias mejoraron las ocho configuraciones. Con 300 árboles de
-profundidad 3 y tasa 0,05, el RMSE logarítmico fue 0,1171. Promediar
+profundidad 3 y tasa 0,05, el RMSE logarítmico fue 0,1170. Promediar
 en dólares sus predicciones con las de Lasso ($\alpha=0{,}003$)
-redujo el error a 0,1094, un 9,84\,\% menos que el Gradient Boosting
+redujo el error a 0,1093, un 9,83\,\% menos que el Gradient Boosting
 inicial. La combinación superó a Lasso (0,1114) en tres de cinco pliegues.
 Al pasar de 233 a 932 viviendas por ajuste, la brecha entre entrenamiento
 y validación cruzada bajó de 0,0842 a 0,0355. Como reutilizamos los
