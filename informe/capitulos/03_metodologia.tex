@@ -1,7 +1,76 @@
 \section{Metodología}
 \label{sec:metodologia}
 
-%parte Enzo
+\subsection{Limpieza y preprocesamiento de datos}
+
+El preprocesamiento se realizó sobre los conjuntos de
+entrenamiento y prueba, siguiendo los hallazgos del análisis
+exploratorio. Se diferenciaron los valores faltantes que
+representaban ausencia de características de aquellos que
+correspondían a información desconocida.
+
+Las ausencias de características, como garajes, sótanos
+y piscinas, se trataron mediante categorías específicas
+o valores cero, según el tipo de variable. Para los datos
+realmente faltantes se aplicaron imputaciones justificadas
+mediante características relacionadas. Por ejemplo,
+LotFrontage se completó utilizando la mediana por barrio
+(Neighborhood).
+
+También se revisaron inconsistencias cronológicas y
+valores extremos. Se excluyeron del entrenamiento las
+viviendas 524 y 1299 debido a sus superficies habitables
+excepcionalmente elevadas y condiciones particulares de
+venta (Partial). El conjunto de prueba permaneció intacto
+en cuanto al número de observaciones.
+
+\subsection{Ingeniería de características}
+
+Se crearon tres variables adicionales para representar
+características potencialmente relevantes para la
+predicción del precio:
+
+\begin{itemize}
+    \item \textbf{TotalSF}: suma de GrLivArea y TotalBsmtSF,
+    que combina la superficie habitable sobre el suelo
+    y la superficie total del sótano.
+
+    \item \textbf{AntiguedadVivienda}: diferencia entre
+    YrSold y YearBuilt, limitada a un mínimo de cero
+    para evitar antigüedades negativas.
+
+    \item \textbf{LotArea\_log}: transformación log1p
+    de LotArea, seleccionada por reducir su asimetría
+    de 12,21 a aproximadamente -0,14.
+\end{itemize}
+
+Se conservaron las variables originales para evitar
+pérdida de información antes del modelado.
+
+\subsection{Codificación y preparación para el modelado}
+
+MSSubClass se trató como variable categórica, ya que sus
+códigos numéricos representan tipos de construcción
+sin un orden natural.
+
+Se codificaron 19 variables ordinales respetando el
+orden de sus categorías. Las variables nominales se
+transformaron mediante One-Hot Encoding, ajustado
+sobre train y aplicado a test para mantener una
+estructura consistente.
+
+Las variables Utilities y Street se excluyeron por
+presentar una variabilidad extremadamente baja.
+
+No se aplicó escalado general, ya que su necesidad
+depende del algoritmo. Para los modelos que lo
+requieran, el escalado deberá ajustarse utilizando
+únicamente los datos de entrenamiento correspondientes.
+
+Finalmente, se obtuvieron 1.458 viviendas en train
+y 1.459 en test, con 239 variables predictoras
+coincidentes y sin valores faltantes.
+
 \subsection{Partición de los datos}
 
 Tras aplicar las transformaciones derivadas del análisis
