@@ -55,3 +55,12 @@ En esta primera comparativa utilizamos los hiperparámetros
 por defecto de cada modelo. El objetivo es conocer su
 rendimiento inicial antes de realizar la optimización
 y comprobar qué modelos ofrecen mejores resultados.
+
+\paragraph{Optimización y combinación.}
+En los mismos cinco pliegues comparamos de dos a seis grupos de K-Means
+según superficie habitable, calidad, año de construcción y plazas de garaje.
+Dos grupos maximizaron la silueta, pero tres minimizaron el error de precio.
+Ajustamos el escalado y los centroides dentro de cada pliegue. Probamos
+ocho configuraciones de Gradient Boosting con y sin distancias a los
+centroides y cuatro penalizaciones por modelo en Ridge, Lasso y Elastic Net
+(notebook 02, apartados 4 a 6).
