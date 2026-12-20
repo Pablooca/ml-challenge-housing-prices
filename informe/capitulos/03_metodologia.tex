@@ -67,9 +67,8 @@ depende del algoritmo. Para los modelos que lo
 requieran, el escalado deberá ajustarse utilizando
 únicamente los datos de entrenamiento correspondientes.
 
-Finalmente, se obtuvieron 1.458 viviendas en train
-y 1.459 en test, con 239 variables predictoras
-coincidentes y sin valores faltantes.
+Finalmente, los conjuntos de train y test quedaron con las
+mismas variables predictoras y sin valores faltantes.
 
 \subsection{Partición de los datos}
 
@@ -114,15 +113,3 @@ el grupo de evaluación en cada iteración.
 Calculamos la media de las métricas obtenidas y utilizamos
 las mismas particiones para todos los modelos. De esta forma,
 la comparación no depende de una única división de los datos.
-
-\subsection{Transformación de la variable objetivo}
-
-Como vimos en el análisis del dataset, el precio de venta
-presenta una asimetría que se reduce considerablemente al
-aplicar el logaritmo. Por este motivo, entrenamos los cuatro
-modelos supervisados de la comparativa sobre
-$\log(1 + \texttt{SalePrice})$.
-
-Una vez realizadas las predicciones, aplicamos la
-transformación inversa para recuperar los precios en dólares
-y poder calcular las distintas métricas de evaluación.
