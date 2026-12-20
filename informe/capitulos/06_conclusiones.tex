@@ -1,4 +1,52 @@
 \section{Conclusiones}
 \label{sec:conclusiones}
 
-% Contenido pendiente
+En este trabajo, se ha desarrollado un proceso completo para realizar una predicción del precio de venta
+de las viviendas en Ames, desde el análisis exploratorio hasta la generación de las predicciones para Kaggle.
+El modelo final, que realiza un promedio de las predicciones de Gradient Boosting (con las distancias a
+tres perfiles de K-Means) y de Lasso, obtiene en las 292 viviendas reservadas un RMSE logarítmico de
+0,1057, un MAE de 12.436~\$ y un $R^2$ de 0,944. Esto supone una reducción del RMSE logarítmico
+de un 74,7\% respecto al baseline que cuenta con un valor de 0,4181. La mitad de las viviendas se predicen
+con un error menor al 5\%.
+
+\subsection{Principales aprendizajes}
+
+\begin{itemize}
+    \item \textbf{Un modelo sencillo puede competir como uno complejo}. En la primera comparativa
+    realizada, la regresión lineal superó a Gradient Boosting en MAE, RMSE y $R^2$, aunque no en RMSE
+    logarítmico. Tras la realización del ajuste, Lasso (0,1114 en validación cruzada) quedó por delante
+    del mejor Gradient Boosting (0,1170).
+    \item \textbf{La combinación de modelos aporta}. La media de los dos modelos utilizados mejora a cada
+    uno de ellos por separado en las cuatro métricas sobre las viviendas reservadas.
+    \item \textbf{El aprendizaje no supervisado fue útil}. Las distancias a los perfiles de K-Means provocan
+    una mejora en las ocho configuraciones que se probaron en Gradient Boosting y suman un 25\% de la importancia
+    de sus variables. El número de grupos con mejor silueta (dos) no fue el que dio un menor error de predicción
+    (tres).
+    \item \textbf{El tamaño y la calidad son determinantes}. Las variables superficie total (\texttt{TotalSF})
+    y calidad general (\texttt{OverallQual}) están entre las variables de más peso en ambos modelos.
+\end{itemize}
+
+\subsection{Limitaciones}
+
+\begin{itemize}
+    \item \textbf{Viviendas poco frecuentes}. El error se produce en mayor medida en las viviendas baratas,
+    antiguas o vendidas en condiciones anómalas. En el 20\% de viviendas más baratas, el error absoluto medio es
+    del 12,5\%, frente a un error de entre el 5 y el 7,5\% en el resto, y el modelo tiende a sobreestimar su precio.
+    \item \textbf{Tamaño de la muestra}. La validación cuenta únicamente con 292 viviendas. Su resultado de 0,1057 es
+    coherente con el obtenido en la validación cruzada que es 0,1093, pero la diferencia entre ambos resultados
+    no debe interpretarse como una mejora.
+    \item \textbf{Posible fuga de información}. La imputación de valores faltantes se ha realizado antes
+    de hacer la separación de los datos, lo que puede implicar que la estimación del error sea algo optimista.
+    \item \textbf{Alcance}. Los datos corresponden a una única ciudad y a ventas entre los años 2006 y 2010,
+    de esta manera el modelo no se puede aplicar de manera directa a otros mercados ni a precios actuales.
+\end{itemize}
+
+\subsection{Líneas de mejora}
+
+\begin{itemize}
+    \item Integración de la imputación dentro del \textit{pipeline}, de tal forma que se ajuste únicamente
+    con los datos de entrenamiento de cada pliegue.
+    \item Ampliación de la búsqueda de hiperparámetros y probar otros algoritmos de \textit{boosting}.
+    \item Incorporación de más ejemplos o variables que puedan ayudar a explicar el precio de las viviendas
+    baratas y de las ventas anómalas.
+\end{itemize}
