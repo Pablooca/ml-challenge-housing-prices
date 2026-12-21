@@ -60,4 +60,17 @@ Se ejecutan en orden; cada uno lee lo que exporta el anterior.
 
 ## Resultados
 
-_Pendiente._
+El modelo final (`models/modelo_optimo.joblib`) es la media de Gradient Boosting, con las distancias a tres perfiles de K-Means, y Lasso (α = 0,003). Se evalúa en el notebook 03 sobre las **292 viviendas reservadas** en la partición, que no intervienen ni en el ajuste ni en la selección del modelo.
+
+| Modelo | RMSE log | MAE (dólares) | R² | RMSE log en validación cruzada |
+|---|---|---|---|---|
+| **Modelo final (media)** | **0,1057** | **12.436** | **0,944** | 0,1093 |
+| Gradient Boosting (k = 3) | 0,1085 | 12.966 | 0,939 | 0,1170 |
+| Lasso (α = 0,003) | 0,1111 | 13.548 | 0,935 | 0,1114 |
+| Baseline (media) | 0,4181 | 57.980 | 0,000 | 0,4052 |
+
+- El RMSE logarítmico baja un 74,7 % respecto al baseline y la mitad de las viviendas se predicen con un error menor del 5 %.
+- Los errores más grandes se concentran en las viviendas baratas, antiguas o vendidas en condiciones anómalas, cuyo precio el modelo tiende a sobreestimar.
+- `results/submission.csv` contiene las 1.459 predicciones de test, obtenidas tras reajustar la misma configuración con las 1.458 viviendas de entrenamiento y validación.
+
+Las métricas están en `results/metricas_validacion.csv` y las figuras de la evaluación en `results/figuras/` (10 a 13).
