@@ -86,3 +86,90 @@ Al pasar de 233 a 932 viviendas por ajuste, la brecha entre entrenamiento
 y validación cruzada bajó de 0,0842 a 0,0355. Como reutilizamos los
 pliegues para seleccionar el modelo y la imputación precedió a la
 partición, reservamos 292 viviendas para la evaluación posterior.
+
+\subsection{Evaluación del modelo final}
+
+La evaluación del modelo final se recoge en el notebook 03
+(apartados 1 a 5). El modelo guardado se
+aplica, sin reajustarlo, a las 292 viviendas reservadas en la partición
+(Sección~\ref{sec:metodologia}), que no han intervenido ni en el ajuste
+ni en la selección del modelo, por lo que son la comprobación
+independiente de todo el proceso. La Tabla~\ref{tab:evaluacion_final}
+compara el modelo final con el baseline y con cada uno de sus dos
+componentes.
+
+\begin{table}[H]
+    \centering
+    \caption{Resultados sobre las 292 viviendas reservadas. La última
+    columna recoge el RMSE logarítmico de la validación cruzada.}
+    \label{tab:evaluacion_final}
+    \small
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Modelo & MAE (\$) & RMSE (\$) & $R^2$ & RMSE log. & RMSE log. (VC) \\
+        \midrule
+        Modelo final (media) & \textbf{12435,56} & \textbf{17607,57}
+        & \textbf{0,9439} & \textbf{0,1057} & 0,1093 \\
+        Gradient Boosting ($k=3$) & 12966,20 & 18335,51 & 0,9391
+        & 0,1085 & 0,1170 \\
+        Lasso ($\alpha=0{,}003$) & 13548,31 & 18995,46 & 0,9347
+        & 0,1111 & 0,1114 \\
+        Baseline & 57979,83 & 74323,79 & -0,0001 & 0,4181 & 0,4052 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+El modelo final obtiene un RMSE logarítmico de 0,1057, un 74,7\,\%
+menos que el baseline, con un error absoluto medio de unos 12.400~\$
+y un $R^2$ de 0,944. El resultado es coherente con el de la validación
+cruzada (0,1093), por lo que no hay indicios de que reutilizar los
+pliegues para seleccionar el modelo haya dado una estimación optimista.
+La media mejora a cada componente en las cuatro métricas, y en estas
+viviendas Gradient Boosting supera a Lasso, al contrario que en la
+validación cruzada, lo que indica que la diferencia entre ambos depende
+de la muestra y refuerza la decisión de combinarlos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{10_real_vs_prediccion.png}
+    \caption{Precio real frente a predicho (izquierda) y error relativo
+    de cada vivienda (derecha) en las 292 viviendas reservadas.}
+    \label{fig:real_vs_prediccion}
+\end{figure}
+
+En la Figura~\ref{fig:real_vs_prediccion}, la mayoría de las viviendas
+quedan dentro de la banda del $\pm$10\,\%, con un error relativo mediano
+del 4,9\,\%, aunque 72 superan el 10\,\% y 18 el 20\,\%. Los errores
+grandes se concentran en las viviendas baratas, cuyo precio se
+sobreestima. En el 20\,\% más barato (menos de 124.000~\$) el error
+medio es de +7,8\,\%, mientras que en el 20\,\% más caro (más de
+242.000~\$) el precio se subestima un 2,4\,\%, que es la regresión
+hacia la media habitual en este tipo de modelos.
+
+\paragraph{Interpretabilidad.}
+Lasso únicamente conserva 99 de las 239 variables. Las de más peso son
+las de tamaño (\texttt{TotalSF} y \texttt{GrLivArea}, con un +8,0\,\% y
+un +7,8\,\% del precio por cada desviación típica) y la calidad general
+(\texttt{OverallQual}, +6,9\,\%), mientras que la antigüedad es la que
+más lo reduce ($-$5,0\,\%). En Gradient Boosting, \texttt{TotalSF}
+(0,35) y \texttt{OverallQual} (0,22) concentran más de la mitad de la
+importancia, y las distancias a los perfiles de K-Means suman 0,25,
+sobre todo las del perfil de viviendas recientes y de calidad alta y la
+del perfil de viviendas antiguas y pequeñas.
+
+\paragraph{Análisis de errores.}
+De las diez viviendas con más error, nueve están sobreestimadas y siete
+son casas anteriores a 1960, con una calidad general de 5 o menos y
+vendidas por menos de 111.000~\$. Las ventas anómalas (\texttt{Abnorml},
+27 viviendas), que incluyen embargos, tienen un error medio del
+12,0\,\% frente al 7,1\,\% de las normales, ya que su precio depende de
+la situación del vendedor y no únicamente de la vivienda. Por barrios,
+OldTown, con muchas viviendas antiguas y baratas, presenta el mayor
+error (12,1\,\%).
+
+\paragraph{Predicciones para Kaggle.}
+Para generar \texttt{submission.csv} se reajusta la misma configuración
+con las 1.458 viviendas de entrenamiento y validación, sin tomar ninguna
+decisión nueva. Las 1.459 predicciones de test tienen una mediana de
+156.958~\$, parecida a la del entrenamiento (163.000~\$), y se
+diferencian de media un 1,4\,\% de las del modelo sin reajustar.
